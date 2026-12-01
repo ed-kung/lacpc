@@ -55,6 +55,8 @@ df <- read_parquet(INPUT_FILEPATH)
 df$cluster_fe1 <- df$cluster==1
 df$cluster_fe2 <- df$cluster==2
 
+df$attached <- 1 - df$approved
+
 # ---- Run regressions
 
 project_type <- c("is_residential", "is_mixed_use", "is_nonresidential")
@@ -137,29 +139,29 @@ write_parquet(marginals_df, out_filename)
 
  
 
-# ---- Run approved regressions ---------------------------------------------
+# ---- Run attached regressions ---------------------------------------------
 
-rnull <- glm(approved ~ 1, data=filter(df, delayed==0), family=binomial(link="logit"))
+rnull <- glm(attached ~ 1, data=filter(df, delayed==0), family=binomial(link="logit"))
 null_LL <- as.numeric(logLik(rnull))
 
 r1 <- glm(
-  build_fmla("approved", c(project_type, physical, letters, hearing, atypicality, sfx_fe)),
+  build_fmla("attached", c(project_type, physical, letters, hearing, atypicality, sfx_fe)),
   data=filter(df, delayed==0), family=binomial(link="logit")
 )
 r2 <- glm(
-  build_fmla("approved", c(project_type, physical, letters, hearing, atypicality, sfx_fe, cd_fe)),
+  build_fmla("attached", c(project_type, physical, letters, hearing, atypicality, sfx_fe, cd_fe)),
   data=filter(df, delayed==0), family=binomial(link="logit")
 )
 r3 <- glm(
-  build_fmla("approved", c(project_type, physical, letters, hearing, atypicality, sfx_fe, cd_fe, yr_fe)),
+  build_fmla("attached", c(project_type, physical, letters, hearing, atypicality, sfx_fe, cd_fe, yr_fe)),
   data=filter(df, delayed==0), family=binomial(link="logit")
 )
 r4 <- glm(
-  build_fmla("approved", c(project_type, physical, letters, hearing, atypicality, sfx_fe, cd_fe, yr_fe, cluster_fe)),
+  build_fmla("attached", c(project_type, physical, letters, hearing, atypicality, sfx_fe, cd_fe, yr_fe, cluster_fe)),
   data=filter(df, delayed==0), family=binomial(link="logit")
 )
 r5 <- glm(
-  build_fmla("approved", c(project_type, physical, letters, atypicality, sfx_fe, cd_fe, yr_fe, cluster_fe)),
+  build_fmla("attached", c(project_type, physical, letters, atypicality, sfx_fe, cd_fe, yr_fe, cluster_fe)),
   data=filter(df, delayed==0), family=binomial(link="logit")
 )
 
@@ -183,14 +185,14 @@ coefs_df <- rbind(
   extract_reg(r5, "r5", null_LL)
 )
 
-out_filename <- paste0(DATA_PATH, "/intermediate_data/cpc/twostage_approve_coefs.parquet")
+out_filename <- paste0(DATA_PATH, "/intermediate_data/cpc/twostage_attach_coefs.parquet")
 write_parquet(coefs_df, out_filename)
 
-# ---- Run approve marginal effects ----------------------------------------------
+# ---- Run attach marginal effects ----------------------------------------------
 m4 <- avg_slopes(r4)
 m4$regression_name <- "r4"
 marginals_df <- m4
-out_filename <- paste0(DATA_PATH, "/intermediate_data/cpc/twostage_approve_me.parquet")
+out_filename <- paste0(DATA_PATH, "/intermediate_data/cpc/twostage_attach_me.parquet")
 write_parquet(marginals_df, out_filename)
 
 
@@ -201,9 +203,9 @@ write_parquet(marginals_df, out_filename)
 r1_null_LL <- as.numeric(logLik(glm(delayed~1, data=df, family=binomial(link="logit"))))
 r2_null_LL <- as.numeric(logLik(glm(delayed~1, data=filter(df, covid==FALSE), family=binomial(link="logit"))))
 r3_null_LL <- as.numeric(logLik(glm(delayed~1, data=filter(df, bass==FALSE), family=binomial(link="logit"))))
-r4_null_LL <- as.numeric(logLik(glm(approved~1, data=filter(df, delayed==0), family=binomial(link="logit"))))
-r5_null_LL <- as.numeric(logLik(glm(approved~1, data=filter(df, covid==FALSE & delayed==0), family=binomial(link="logit"))))
-r6_null_LL <- as.numeric(logLik(glm(approved~1, data=filter(df, bass==FALSE & delayed==0), family=binomial(link="logit"))))
+r4_null_LL <- as.numeric(logLik(glm(attached~1, data=filter(df, delayed==0), family=binomial(link="logit"))))
+r5_null_LL <- as.numeric(logLik(glm(attached~1, data=filter(df, covid==FALSE & delayed==0), family=binomial(link="logit"))))
+r6_null_LL <- as.numeric(logLik(glm(attached~1, data=filter(df, bass==FALSE & delayed==0), family=binomial(link="logit"))))
 
 r1 <- glm(
   build_fmla("delayed", c(project_type, physical, letters, hearing, atypicality, sfx_fe, cd_fe, yr_fe, cluster_fe)),
@@ -218,15 +220,15 @@ r3 <- glm(
   data=filter(df, bass==FALSE), family=binomial(link="logit")
 )
 r4 <- glm(
-  build_fmla("approved", c(project_type, physical, letters, hearing, atypicality, sfx_fe, cd_fe, yr_fe, cluster_fe)),
+  build_fmla("attached", c(project_type, physical, letters, hearing, atypicality, sfx_fe, cd_fe, yr_fe, cluster_fe)),
   data=filter(df, delayed==0), family=binomial(link="logit")
 )
 r5 <- glm(
-  build_fmla("approved", c(project_type, physical, letters, hearing, atypicality, sfx_fe, cd_fe, cluster_fe)),
+  build_fmla("attached", c(project_type, physical, letters, hearing, atypicality, sfx_fe, cd_fe, cluster_fe)),
   data=filter(df, covid==FALSE & delayed==0), family=binomial(link="logit")
 )
 r6 <- glm(
-  build_fmla("approved", c(project_type, physical, letters, hearing, atypicality, sfx_fe, cd_fe, cluster_fe)),
+  build_fmla("attached", c(project_type, physical, letters, hearing, atypicality, sfx_fe, cd_fe, cluster_fe)),
   data=filter(df, bass==FALSE & delayed==0), family=binomial(link="logit")
 )
 
@@ -276,20 +278,20 @@ r13_null_LL <- as.numeric(logLik(glm(delayed~1, data=df, family=binomial(link="l
 
 df$atypicality <- df$euclidean
 r4 <- glm(
-  build_fmla("approved", c(project_type, physical, letters, hearing, atypicality, sfx_fe, cd_fe, yr_fe, cluster_fe)),
+  build_fmla("attached", c(project_type, physical, letters, hearing, atypicality, sfx_fe, cd_fe, yr_fe, cluster_fe)),
   data=filter(df, delayed==0), family=binomial(link="logit")
 )
 df$atypicality <- df$cosine
 r5 <- glm(
-  build_fmla("approved", c(project_type, physical, letters, hearing, atypicality, sfx_fe, cd_fe, yr_fe, cluster_fe)),
+  build_fmla("attached", c(project_type, physical, letters, hearing, atypicality, sfx_fe, cd_fe, yr_fe, cluster_fe)),
   data=filter(df, delayed==0), family=binomial(link="logit")
 )
 df$atypicality <- df$manhattan
 r6 <- glm(
-  build_fmla("approved", c(project_type, physical, letters, hearing, atypicality, sfx_fe, cd_fe, yr_fe, cluster_fe)),
+  build_fmla("attached", c(project_type, physical, letters, hearing, atypicality, sfx_fe, cd_fe, yr_fe, cluster_fe)),
   data=filter(df, delayed==0), family=binomial(link="logit")
 )
-r46_null_LL <- as.numeric(logLik(glm(approved~1, data=filter(df, delayed==0), family=binomial(link="logit"))))
+r46_null_LL <- as.numeric(logLik(glm(attached~1, data=filter(df, delayed==0), family=binomial(link="logit"))))
 
 stargazer(
   r1, r2, r3, r4, r5, r6,
@@ -332,17 +334,17 @@ odelta_delay <- o_delta(
   R2max=Rmax_delay, type="lm", data=df
 )
 
-short_reg_approve <- lm(build_fmla("approved", vars1), data=filter(df, delayed==0)) # short reg delay
-contr_reg_approve <- lm(build_fmla("approved", c(vars1, vars2)), data=filter(df, delayed==0))  # controlled reg delay
-Rmax_approve <- min(1.3*summary(contr_reg_approve)$r.squared, 1)
-odelta_approve <- o_delta(
-  y="approved", x="atypicality", con=paste0(vars2,collapse="+"), beta=0, 
+short_reg_attach <- lm(build_fmla("attached", vars1), data=filter(df, delayed==0)) # short reg delay
+contr_reg_attach <- lm(build_fmla("attached", c(vars1, vars2)), data=filter(df, delayed==0))  # controlled reg delay
+Rmax_attach <- min(1.3*summary(contr_reg_attach)$r.squared, 1)
+odelta_attach <- o_delta(
+  y="attached", x="atypicality", con=paste0(vars2,collapse="+"), beta=0, 
   R2max=Rmax_delay, type="lm", data=filter(df, delayed==0)
 )
 
 odelta_df <- data.frame(
-  type = c("delay", "approve"),
-  odelta = c(odelta_delay[[1,2]], odelta_approve[[1,2]])
+  type = c("delay", "attach"),
+  odelta = c(odelta_delay[[1,2]], odelta_attach[[1,2]])
 )
 
 out_filename <- paste0(DATA_PATH, "/intermediate_data/cpc/twostage_odelta.parquet")

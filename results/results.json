@@ -138,5 +138,15 @@
   "TwoStageApproveConCalME": "0.248",
   "TwoStageApproveAgendaOrderME": "0.021",
   "ODeltaDelay": "3.37",
-  "ODeltaApprove": "3.27"
+  "ODeltaApprove": "3.27",
+  "TwoStageAttachAtypicalityCoef": "0.203",
+  "TwoStageAttachNumOpposeCoef": "0.165",
+  "TwoStageAttachConCalCoef": "1.270",
+  "TwoStageAttachAgendaOrderCoef": "0.102",
+  "TwoStageAttachAtypicalityME": "0.041",
+  "TwoStageAttachNumSupportME": "0.038",
+  "TwoStageAttachNumOpposeME": "0.033",
+  "TwoStageAttachConCalME": "0.248",
+  "TwoStageAttachAgendaOrderME": "0.021",
+  "ODeltaAttach": "3.27"
 }
