@@ -1,0 +1,55 @@
+
+\begin{table}[H]
+\centering
+\caption{Factors Influencing Decision to Delay}
+\vspace{0.2cm}
+label{tab_twostage_delay_results}
+\begin{adjustbox}{max height=0.45\\textheight}
+\begin{threeparttable}
+\begin{tabular}{lccccc}
+\toprule
+& \multicolumn{5}{c}{Logit Model} \\
+& \multicolumn{5}{c}{0=Not delayed, 1=Delayed} \\
+& (1) & (2) & (3) & (4) & (5) \\
+\midrule
+ &  &  &  &  &  \\
+Residential Development  & -0.486$^{}$ & -0.355$^{}$ & -0.193$^{}$ & 0.091$^{}$ & 0.322$^{}$ \\ 
+ & (0.526) & (0.564) & (0.604) & (0.622) & (0.583) \\ [1.8ex] 
+Mixed-Use Development  & -0.065$^{}$ & 0.043$^{}$ & 0.298$^{}$ & 0.638$^{}$ & 0.796$^{}$ \\ 
+ & (0.530) & (0.565) & (0.600) & (0.633) & (0.590) \\ [1.8ex] 
+Non-Residential Development  & -0.088$^{}$ & 0.120$^{}$ & 0.145$^{}$ & 0.128$^{}$ & 0.170$^{}$ \\ 
+ & (0.517) & (0.547) & (0.577) & (0.582) & (0.535) \\ [1.8ex] 
+$\ln$(Square Footage)  & 0.026$^{}$ & -0.014$^{}$ & -0.083$^{}$ & -0.053$^{}$ & -0.055$^{}$ \\ 
+ & (0.092) & (0.097) & (0.104) & (0.106) & (0.102) \\ [1.8ex] 
+Height (ft)  & 0.000$^{}$ & 0.000$^{}$ & 0.000$^{}$ & -0.000$^{}$ & 0.001$^{}$ \\ 
+ & (0.001) & (0.001) & (0.001) & (0.001) & (0.001) \\ [1.8ex] 
+$\log_2$(\# Support)  & -0.360$^{***}$ & -0.347$^{***}$ & -0.382$^{***}$ & -0.402$^{***}$ & -0.396$^{***}$ \\ 
+ & (0.105) & (0.109) & (0.113) & (0.115) & (0.113) \\ [1.8ex] 
+$\log_2$(\# Oppose)  & 0.184$^{**}$ & 0.177$^{**}$ & 0.147$^{*}$ & 0.149$^{*}$ & 0.208$^{**}$ \\ 
+ & (0.079) & (0.082) & (0.086) & (0.086) & (0.085) \\ [1.8ex] 
+Agenda Order  & -0.133$^{**}$ & -0.131$^{*}$ & -0.153$^{**}$ & -0.166$^{**}$ &  \\ 
+ & (0.067) & (0.069) & (0.072) & (0.073) &  \\ [1.8ex] 
+No. Agenda Items  & 0.116$^{**}$ & 0.112$^{*}$ & 0.097$^{}$ & 0.104$^{}$ &  \\ 
+ & (0.058) & (0.060) & (0.065) & (0.066) &  \\ [1.8ex] 
+Consent Calendar  & -2.776$^{***}$ & -2.793$^{***}$ & -2.804$^{***}$ & -2.836$^{***}$ &  \\ 
+ & (0.640) & (0.656) & (0.661) & (0.665) &  \\ [1.8ex] 
+Atypicality  & 0.620$^{***}$ & 0.691$^{***}$ & 0.706$^{***}$ & 0.641$^{***}$ & 0.617$^{***}$ \\ 
+ & (0.160) & (0.176) & (0.181) & (0.190) & (0.184) \\ [1.8ex] 
+ &  &  &  &  &  \\ 
+Suffix Group Dummies  & Y & Y & Y & Y & Y \\ 
+Council District Dummies  & N  & Y & Y & Y & Y \\ 
+Year Dummies  & N  & N  & Y & Y & Y \\ 
+Embedding Cluster Dummies  & N  & N  & N  & Y & Y \\ 
+ &  &  &  &  &  \\ 
+Observations  & 818 & 818 & 818 & 818 & 818 \\ [1.8ex] 
+McFadden's Pseudo-R$^2$  & 0.136 & 0.168 & 0.209 & 0.213 & 0.170 \\ [1.8ex] 
+
+\end{tabular}
+\begin{tablenotes}[flushleft]
+\footnotesize
+\item Robust standard errors in parentheses. * $p<0.1$, ** $p<0.05$, *** $p<0.01$.
+\item \textit{Notes:} This table reports coefficient estimates from the logit model of the decision to postpone the decision on a project to a future meeting, as described in Section \ref{sec_methodology}. Dummies for missing values of height and square footage are icnluded for cases without reported physical dimensions
+\end{tablenotes}
+\end{threeparttable}
+\end{adjustbox}
+\end{table}
