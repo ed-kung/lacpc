@@ -148,5 +148,6 @@
   "TwoStageAttachNumOpposeME": "0.033",
   "TwoStageAttachConCalME": "0.248",
   "TwoStageAttachAgendaOrderME": "0.021",
-  "ODeltaAttach": "3.27"
+  "ODeltaAttach": "3.27",
+  "TwoStageAttachNumSupportCoef": "0.189"
 }
