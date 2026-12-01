@@ -136,5 +136,7 @@
   "TwoStageApproveNumSupportME": "0.038",
   "TwoStageApproveNumOpposeME": "0.033",
   "TwoStageApproveConCalME": "0.248",
-  "TwoStageApproveAgendaOrderME": "0.021"
+  "TwoStageApproveAgendaOrderME": "0.021",
+  "ODeltaDelay": "3.37",
+  "ODeltaApprove": "3.27"
 }

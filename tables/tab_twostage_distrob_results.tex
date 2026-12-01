@@ -1,0 +1,55 @@
+
+\begin{table}[H]
+\centering
+\caption{Robustness Checks - Atypicality Measures}
+\vspace{0.2cm}
+\label{tab_twostage_distrob_results}
+\begin{adjustbox}{max width=\textwidth}
+\begin{threeparttable}
+\begin{tabular}{lcccccc}
+\toprule
+& \multicolumn{3}{c}{Delay Model} & \multicolumn{3}{c}{Approval Model} \\ \cmidrule(lr){2-4} \cmidrule(lr){5-7}
+& Euclidean & Cosine & Manhattan & Euclidean & Cosine & Manhattan \\
+& (1) & (2) & (3) & (4) & (5) & (6) \\
+\midrule
+ &  &  &  &  &  &  \\
+Residential Development  & 0.106$^{}$ & -0.268$^{}$ & 0.025$^{}$ & 0.113$^{}$ & 0.296$^{}$ & 0.176$^{}$ \\ 
+ & (0.620) & (0.602) & (0.618) & (0.441) & (0.438) & (0.437) \\ [1.8ex] 
+Mixed-Use Development  & 0.732$^{}$ & 0.307$^{}$ & 0.685$^{}$ & -0.147$^{}$ & 0.051$^{}$ & -0.093$^{}$ \\ 
+ & (0.631) & (0.627) & (0.630) & (0.456) & (0.454) & (0.453) \\ [1.8ex] 
+Non-Residential Development  & 0.258$^{}$ & 0.016$^{}$ & 0.225$^{}$ & -0.593$^{}$ & -0.437$^{}$ & -0.562$^{}$ \\ 
+ & (0.578) & (0.579) & (0.576) & (0.442) & (0.444) & (0.440) \\ [1.8ex] 
+$\ln$(Square Footage)  & -0.056$^{}$ & -0.083$^{}$ & -0.050$^{}$ & -0.091$^{}$ & -0.070$^{}$ & -0.092$^{}$ \\ 
+ & (0.105) & (0.103) & (0.104) & (0.082) & (0.083) & (0.082) \\ [1.8ex] 
+Height (ft)  & -0.000$^{}$ & -0.000$^{}$ & -0.000$^{}$ & -0.000$^{}$ & -0.000$^{}$ & -0.000$^{}$ \\ 
+ & (0.001) & (0.001) & (0.001) & (0.001) & (0.001) & (0.001) \\ [1.8ex] 
+$\log_2$(\# Support)  & -0.406$^{***}$ & -0.400$^{***}$ & -0.404$^{***}$ & -0.190$^{**}$ & -0.188$^{**}$ & -0.189$^{**}$ \\ 
+ & (0.114) & (0.114) & (0.114) & (0.082) & (0.082) & (0.082) \\ [1.8ex] 
+$\log_2$(\# Oppose)  & 0.145$^{*}$ & 0.136$^{}$ & 0.144$^{*}$ & -0.163$^{**}$ & -0.152$^{**}$ & -0.167$^{**}$ \\ 
+ & (0.086) & (0.086) & (0.086) & (0.076) & (0.076) & (0.076) \\ [1.8ex] 
+Agenda Order  & -0.170$^{**}$ & -0.156$^{**}$ & -0.170$^{**}$ & 0.102$^{}$ & 0.098$^{}$ & 0.102$^{}$ \\ 
+ & (0.073) & (0.073) & (0.073) & (0.064) & (0.064) & (0.064) \\ [1.8ex] 
+No. Agenda Items  & 0.113$^{*}$ & 0.108$^{*}$ & 0.113$^{*}$ & 0.080$^{}$ & 0.085$^{}$ & 0.080$^{}$ \\ 
+ & (0.066) & (0.066) & (0.066) & (0.053) & (0.053) & (0.053) \\ [1.8ex] 
+Consent Calendar  & -2.852$^{***}$ & -2.798$^{***}$ & -2.806$^{***}$ & 1.278$^{***}$ & 1.264$^{***}$ & 1.267$^{***}$ \\ 
+ & (0.665) & (0.661) & (0.660) & (0.308) & (0.309) & (0.308) \\ [1.8ex] 
+Atypicality  & 0.406$^{***}$ & 0.437$^{**}$ & 0.408$^{***}$ & -0.175$^{}$ & -0.294$^{**}$ & -0.106$^{}$ \\ 
+ & (0.140) & (0.174) & (0.135) & (0.110) & (0.135) & (0.106) \\ [1.8ex] 
+ &  &  &  &  &  &  \\ 
+Suffix Group Dummies  & Y & Y & Y & Y & Y & Y \\ 
+Council District Dummies  & Y & Y & Y & Y & Y & Y \\ 
+Year Dummies  & Y & Y & Y & Y & Y & Y \\ 
+Embedding Cluster Dummies  & Y & Y & Y & Y & Y & Y \\ 
+ &  &  &  &  &  &  \\ 
+Observations  & 818 & 818 & 818 & 692 & 692 & 692 \\ [1.8ex] 
+McFadden's Pseudo-R$^2$  & 0.209 & 0.205 & 0.210 & 0.149 & 0.151 & 0.147 \\ [1.8ex] 
+\bottomrule
+\end{tabular}
+\begin{tablenotes}[flushleft]
+\footnotesize
+\item Robust standard errors in parentheses. * $p<0.1$, ** $p<0.05$, *** $p<0.01$.
+\item \textit{Notes:} This table reports coefficient estimates from the logit models of delay and approval as described in Section \ref{sec_methodology}. Alternative measures for atypicality are used in each specification. Columns 1 and 4 use Euclidean distance. Columns 2 and 5 use cosine distance. Columns 3 and 6 use Manhattan distance.
+\end{tablenotes}
+\end{threeparttable}
+\end{adjustbox}
+\end{table}
