@@ -7,14 +7,14 @@ alwaysApply: true
 
 ## Agent workspace
 
-- Keep any scripts you generate under `agent/src/` following the same conventions observed in `src/`
+- Keep any scripts you generate under `AGENT_DATA_PATH/src/` following the same conventions observed in `src/`
 - Do not modify user generated scripts under `src/` unless instructed to
-- Any artifacts or intermediate datasets generated can be saved to `AGENT_DATA_PATH`
+- Any artifacts or intermediate datasets generated can be saved to `AGENT_DATA_PATH/data/`
 
 ## Agent reports
 
-- After finishing any task, write a report under `agent/reports/`:
-- Filename: `agent/reports/YYYY-MM-DD-short-slug.md`
+- After finishing any task, write a report under `AGENT_DATA_PATH/reports/`:
+- Filename: `AGENT_DATA_PATH/reports/YYYY-MM-DD-short-slug.md`
 - Describe what was done and the main findings
 - Include a summary paragraph at the top
 - If any artifacts were generated, list their file locations 
