@@ -52,6 +52,7 @@ extract_reg <- function(reg, reg_name, null_LL) {
 
 df <- read_parquet(INPUT_FILEPATH)
 
+df$cluster_fe0 <- df$cluster==0
 df$cluster_fe1 <- df$cluster==1
 df$cluster_fe2 <- df$cluster==2
 
@@ -413,41 +414,22 @@ write_parquet(coefs_df, out_filename)
 
 # ---- (Delay) Interactions with cluster fe ------------------------------------
 
-df$DBTOC <- (df$sfx_TOC + df$sfx_DB > 0)*1
-
 vars1 <- c("log2_support", "log2_oppose", "agenda_order", "is_consent_calendar", "atypicality")
-vars2 <- c("cluster_fe1", "cluster_fe2", "sfx_grp_IP", "sfx_TOC", "sfx_DB", "DBTOC")
+vars2 <- c("cluster_fe0", "cluster_fe1", "cluster_fe2")
 
 for (v1 in vars1) {
   for (v2 in vars2) {
     df[[paste0(v1,"_X_",v2)]] <- df[[v1]] * df[[v2]]
   }
 }
+lettersX <- c(paste0("log2_support_X_", vars2), paste0("log2_oppose_X_", vars2))
+hearingX <- c(paste0("agenda_order_X_", vars2), "num_agenda_items", paste0("is_consent_calendar_X_", vars2))
+atypicalityX <- c(paste0("atypicality_X_", vars2))
 
-xvar <- "sfx_grp_IP"
-
-lettersX <- c(
-  "log2_support", paste0("log2_support","_X_",xvar), 
-  "log2_oppose", paste0("log2_oppose","_X_",xvar)
-)
-hearingX <- c(
-  "agenda_order", paste0("agenda_order","_X_",xvar), 
-  "num_agenda_items", 
-  "is_consent_calendar", paste0("is_consent_calendar","_X_",xvar)
-)
-atypicalityX <- c(
-  "atypicality", paste0("atypicality","_X_",xvar)
-)
-
-keepvars <- c(
-  lettersX,
-  hearingX,
-  atypicalityX
-)
+keepvars <- c(letters, lettersX, hearing, hearingX, atypicality, atypicalityX)
 
 rnull <- glm(delayed ~ 1, data=df, family=binomial(link="logit"))
 null_LL <- as.numeric(logLik(rnull))
-
 
 r1 <- glm(
   build_fmla("delayed", c(project_type, physical, lettersX, hearing, atypicality, sfx_fe, cd_fe, yr_fe, cluster_fe)),
@@ -469,13 +451,7 @@ r4 <- glm(
 stargazer(
   r1, r2, r3, r4, 
   type="text",
-  keep=keepvars,
-  add.lines=list(
-    c("Suffix Group Dummies",      "Y", "Y", "Y", "Y"),
-    c("Council District Dummies",  "N", "Y", "Y", "Y"),
-    c("Year Dummies",              "N", "N", "Y", "Y"),
-    c("Embedding Cluster Dummies", "N", "N", "N", "Y")
-  )
+  keep=keepvars
 )
 
 coefs_df <- rbind(
@@ -489,13 +465,24 @@ out_filename <- paste0(DATA_PATH, "/intermediate_data/cpc/twostage_delay_X_coefs
 write_parquet(coefs_df, out_filename)
 
 
-
-
 # ---- (Attach) Interactions with cluster fe ------------------------------------
+
+vars1 <- c("log2_support", "log2_oppose", "agenda_order", "is_consent_calendar", "atypicality")
+vars2 <- c("cluster_fe0", "cluster_fe1", "cluster_fe2")
+
+for (v1 in vars1) {
+  for (v2 in vars2) {
+    df[[paste0(v1,"_X_",v2)]] <- df[[v1]] * df[[v2]]
+  }
+}
+lettersX <- c(paste0("log2_support_X_", vars2), paste0("log2_oppose_X_", vars2))
+hearingX <- c(paste0("agenda_order_X_", vars2), "num_agenda_items", paste0("is_consent_calendar_X_", vars2))
+atypicalityX <- c(paste0("atypicality_X_", vars2))
+
+keepvars <- c(letters, lettersX, hearing, hearingX, atypicality, atypicalityX)
 
 rnull <- glm(attached ~ 1, data=filter(df, delayed==0), family=binomial(link="logit"))
 null_LL <- as.numeric(logLik(rnull))
-
 
 r1 <- glm(
   build_fmla("attached", c(project_type, physical, lettersX, hearing, atypicality, sfx_fe, cd_fe, yr_fe, cluster_fe)),
@@ -517,13 +504,7 @@ r4 <- glm(
 stargazer(
   r1, r2, r3, r4, 
   type="text",
-  keep=keepvars,
-  add.lines=list(
-    c("Suffix Group Dummies",      "Y", "Y", "Y", "Y"),
-    c("Council District Dummies",  "N", "Y", "Y", "Y"),
-    c("Year Dummies",              "N", "N", "Y", "Y"),
-    c("Embedding Cluster Dummies", "N", "N", "N", "Y")
-  )
+  keep=keepvars
 )
 
 coefs_df <- rbind(
@@ -535,7 +516,6 @@ coefs_df <- rbind(
 
 out_filename <- paste0(DATA_PATH, "/intermediate_data/cpc/twostage_attach_X_coefs.parquet")
 write_parquet(coefs_df, out_filename)
-
 
 
 
