@@ -13,7 +13,7 @@ library(robomit)
 LOCAL_CONFIG <- read_yaml("../../config.local.yaml")
 LOCAL_PATH <- LOCAL_CONFIG["LOCAL_PATH"][[1]]
 DATA_PATH <- LOCAL_CONFIG["DATA_PATH"][[1]]
-INPUT_FILEPATH <- paste0(DATA_PATH, "/intermediate_data/cpc/ologit_regression_data.parquet")
+INPUT_FILEPATH <- paste0(DATA_PATH, "/intermediate_data/cpc/twostage_logit_data.parquet")
 
 
 # ---- Helper functions
@@ -86,7 +86,7 @@ yr_fe <- paste0("yr_", 2019:2026)
 keepvars <- c(
   project_type,
   c("log_square_footage", "height"),
-  letters2,
+  letters,
   atypicality,
   hearing
 )

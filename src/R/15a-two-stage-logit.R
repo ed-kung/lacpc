@@ -452,4 +452,32 @@ out_filename <- paste0(DATA_PATH, "/intermediate_data/cpc/twostage_X_IP_coefs.pa
 write_parquet(coefs_df, out_filename)
 
 
+# ---- Endogenous agenda -------------------------------------------------------
+
+cc_null_LL <- as.numeric(logLik(glm(is_consent_calendar ~ 1, data=df, family=binomial(link="logit"))))
+ao_null_LL <- as.numeric(logLik(lm(agenda_order ~ 1, data=df)))
+
+r1 <- glm(
+  build_fmla("is_consent_calendar", c(project_type, physical, letters, atypicality, sfx_fe, cd_fe, yr_fe, cluster_fe)),
+  data=df, family=binomial(link="logit")
+)
+r2 <- lm(
+  build_fmla("agenda_order", c(project_type, physical, letters, atypicality, sfx_fe, cd_fe, yr_fe, cluster_fe)),
+  data=df
+)
+
+stargazer(
+  r1, r2, type="text",
+  keep=keepvars
+)
+
+coefs_df <- rbind(
+  extract_reg(r1, "r1", cc_null_LL),
+  extract_reg(r2, "r2", ao_null_LL)
+)
+
+out_filename <- paste0(DATA_PATH, "/intermediate_data/cpc/endogenous_agenda_coefs.parquet")
+write_parquet(coefs_df, out_filename)
+
+
 
