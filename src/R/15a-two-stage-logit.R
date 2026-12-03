@@ -386,98 +386,69 @@ write_parquet(coefs_df, out_filename)
 
 
 
-# ---- (Delay) Interactions with cluster fe ------------------------------------
+# ---- Interactions with incentive programs ------------------------------------
 
-df$num_IP <- df$sfx_DB + df$sfx_TOC + df$sfx_HCA + df$sfx_PHP + df$sfx_SIP + df$sfx_PSH + df$sfx_PUB
-df$sqrt_IP <- sqrt(df$num_IP)
+df$numIP <- df$sfx_DB + df$sfx_TOC + df$sfx_HCA + df$sfx_VHCA + df$sfx_PHP + df$sfx_SIP + df$sfx_PSH + df$sfx_PUB
+df$sqrtIP <- sqrt(df$numIP)
+df$anyIP <- (df$numIP>0)
+sfx_fe_2 <- sfx_fe[sfx_fe != "sfx_grp_IP"]
 
 vars1 <- c("log2_support", "log2_oppose", "atypicality")
-vars2 <- c("sqrt_IP")
+vars2 <- c("anyIP", "numIP", "sqrtIP")
 
 for (v1 in vars1) {
   for (v2 in vars2) {
     df[[paste0(v1,"_X_",v2)]] <- df[[v1]] * df[[v2]]
   }
 }
-lettersX <- c("log2_support", paste0("log2_support_X_", vars2), "log2_oppose", paste0("log2_oppose_X_", vars2))
-atypicalityX <- c("atypicality", paste0("atypicality_X_", vars2))
+letters_anyIP <- c("log2_support", paste0("log2_support_X_", "anyIP"), "log2_oppose", paste0("log2_oppose_X_", "anyIP"))
+letters_numIP <- c("log2_support", paste0("log2_support_X_", "numIP"), "log2_oppose", paste0("log2_oppose_X_", "numIP"))
+letters_sqrtIP <- c("log2_support", paste0("log2_support_X_", "sqrtIP"), "log2_oppose", paste0("log2_oppose_X_", "sqrtIP"))
+atypicality_anyIP <- c("atypicality", paste0("atypicality_X_", "anyIP"))
+atypicality_numIP <- c("atypicality", paste0("atypicality_X_", "numIP"))
+atypicality_sqrtIP <- c("atypicality", paste0("atypicality_X_", "sqrtIP"))
 
 r1 <- glm(
-  build_fmla("delayed", c(project_type, physical, lettersX, hearing, atypicalityX, sfx_fe, cd_fe, yr_fe, cluster_fe)),
+  build_fmla("delayed", c(project_type, physical, letters_anyIP, hearing, atypicality_anyIP, sfx_fe, cd_fe, yr_fe, cluster_fe)),
   data=df, family=binomial(link="logit")
 )
 r2 <- glm(
-  build_fmla("attached", c(project_type, physical, lettersX, hearing, atypicalityX, sfx_fe, cd_fe, yr_fe, cluster_fe)),
-  data=filter(df, delayed==0), family=binomial(link="logit")
-)
-
-stargazer(
-  r1, r2, 
-  type="text",
-  keep=c(keepvars, lettersX, hearing, atypicalityX)
-)
-
-coefs_df <- rbind(
-  extract_reg(r1, "r1", null_LL),
-  extract_reg(r2, "r2", null_LL),
-  extract_reg(r3, "r3", null_LL),
-  extract_reg(r4, "r4", null_LL)
-)
-
-out_filename <- paste0(DATA_PATH, "/intermediate_data/cpc/twostage_delay_X_coefs.parquet")
-write_parquet(coefs_df, out_filename)
-
-
-# ---- (Attach) Interactions with cluster fe ------------------------------------
-
-vars1 <- c("log2_support", "log2_oppose", "agenda_order", "is_consent_calendar", "atypicality")
-vars2 <- c("cluster_fe0", "cluster_fe1", "cluster_fe2")
-
-for (v1 in vars1) {
-  for (v2 in vars2) {
-    df[[paste0(v1,"_X_",v2)]] <- df[[v1]] * df[[v2]]
-  }
-}
-lettersX <- c(paste0("log2_support_X_", vars2), paste0("log2_oppose_X_", vars2))
-hearingX <- c(paste0("agenda_order_X_", vars2), "num_agenda_items", paste0("is_consent_calendar_X_", vars2))
-atypicalityX <- c(paste0("atypicality_X_", vars2))
-
-keepvars <- c(letters, lettersX, hearing, hearingX, atypicality, atypicalityX)
-
-rnull <- glm(attached ~ 1, data=filter(df, delayed==0), family=binomial(link="logit"))
-null_LL <- as.numeric(logLik(rnull))
-
-r1 <- glm(
-  build_fmla("attached", c(project_type, physical, lettersX, hearing, atypicality, sfx_fe, cd_fe, yr_fe, cluster_fe)),
-  data=filter(df, delayed==0), family=binomial(link="logit")
-)
-r2 <- glm(
-  build_fmla("attached", c(project_type, physical, letters, hearingX, atypicality, sfx_fe, cd_fe, yr_fe, cluster_fe)),
-  data=filter(df, delayed==0), family=binomial(link="logit")
+  build_fmla("delayed", c(project_type, physical, letters_numIP, hearing, atypicality_numIP, sfx_fe, cd_fe, yr_fe, cluster_fe)),
+  data=df, family=binomial(link="logit")
 )
 r3 <- glm(
-  build_fmla("attached", c(project_type, physical, letters, hearing, atypicalityX, sfx_fe, cd_fe, yr_fe, cluster_fe)),
-  data=filter(df, delayed==0), family=binomial(link="logit")
+  build_fmla("delayed", c(project_type, physical, letters_sqrtIP, hearing, atypicality_sqrtIP, sfx_fe, cd_fe, yr_fe, cluster_fe)),
+  data=df, family=binomial(link="logit")
 )
 r4 <- glm(
-  build_fmla("attached", c(project_type, physical, lettersX, hearingX, atypicalityX, sfx_fe, cd_fe, yr_fe, cluster_fe)),
+  build_fmla("attached", c(project_type, physical, letters_anyIP, hearing, atypicality_anyIP, sfx_fe, cd_fe, yr_fe, cluster_fe)),
+  data=filter(df, delayed==0), family=binomial(link="logit")
+)
+r5 <- glm(
+  build_fmla("attached", c(project_type, physical, letters_numIP, hearing, atypicality_numIP, sfx_fe, cd_fe, yr_fe, cluster_fe)),
+  data=filter(df, delayed==0), family=binomial(link="logit")
+)
+r6 <- glm(
+  build_fmla("attached", c(project_type, physical, letters_sqrtIP, hearing, atypicality_sqrtIP, sfx_fe, cd_fe, yr_fe, cluster_fe)),
   data=filter(df, delayed==0), family=binomial(link="logit")
 )
 
 stargazer(
-  r1, r2, r3, r4, 
+  r1, r2, r3, r4, r5, r6,
   type="text",
-  keep=keepvars
+  keep=c(keepvars, letters_anyIP, letters_numIP, letters_sqrtIP, atypicality_anyIP, atypicality_numIP, atypicality_sqrtIP)
 )
 
 coefs_df <- rbind(
-  extract_reg(r1, "r1", null_LL),
-  extract_reg(r2, "r2", null_LL),
-  extract_reg(r3, "r3", null_LL),
-  extract_reg(r4, "r4", null_LL)
+  extract_reg(r1, "r1", delay_null_LL),
+  extract_reg(r2, "r2", delay_null_LL),
+  extract_reg(r3, "r3", delay_null_LL),
+  extract_reg(r4, "r4", attach_null_LL),
+  extract_reg(r5, "r5", attach_null_LL),
+  extract_reg(r6, "r6", attach_null_LL)
 )
 
-out_filename <- paste0(DATA_PATH, "/intermediate_data/cpc/twostage_attach_X_coefs.parquet")
+out_filename <- paste0(DATA_PATH, "/intermediate_data/cpc/twostage_X_IP_coefs.parquet")
 write_parquet(coefs_df, out_filename)
 
 
