@@ -58,6 +58,7 @@ df$cluster_fe2 <- df$cluster==2
 
 df$attached <- 1 - df$approved
 
+
 # ---- Run regressions
 
 project_type <- c("is_residential", "is_mixed_use", "is_nonresidential")
@@ -265,7 +266,7 @@ r1 <- glm(
   build_fmla("delayed", c(project_type, physical, letters, hearing, atypicality, sfx_fe, cd_fe, yr_fe, cluster_fe)),
   data=df, family=binomial(link="logit")
 )
-df$atypicality <- df$cosine
+df$atypicality <- df$cosine_unnormed 
 r2 <- glm(
   build_fmla("delayed", c(project_type, physical, letters, hearing, atypicality, sfx_fe, cd_fe, yr_fe, cluster_fe)),
   data=df, family=binomial(link="logit")
@@ -282,7 +283,7 @@ r4 <- glm(
   build_fmla("attached", c(project_type, physical, letters, hearing, atypicality, sfx_fe, cd_fe, yr_fe, cluster_fe)),
   data=filter(df, delayed==0), family=binomial(link="logit")
 )
-df$atypicality <- df$cosine
+df$atypicality <- df$cosine_unnormed 
 r5 <- glm(
   build_fmla("attached", c(project_type, physical, letters, hearing, atypicality, sfx_fe, cd_fe, yr_fe, cluster_fe)),
   data=filter(df, delayed==0), family=binomial(link="logit")
@@ -354,56 +355,37 @@ write_parquet(odelta_df, out_filename)
 
 
 
-# ---- Delay regressions on re-hearings ----------------------------------------
+# ---- Interactions with times appeared ----------------------------------------
 
-dfc <- filter(df, times_appeared>0)
+vars1 <- c("log2_support", "log2_oppose", "atypicality")
+vars2 <- c("times_appeared")
+for (v1 in vars1) {
+  for (v2 in vars2) {
+    df[[paste0(v1,"_X_",v2)]] <- df[[v1]] * df[[v2]]
+  }
+}
+lettersX <- c("log2_support", paste0("log2_support_X_", vars2), "log2_oppose", paste0("log2_oppose_X_", vars2))
+atypicalityX <- c("atypicality", paste0("atypicality_X_", vars2))
 
-dfc$atypicalityXtimes <- dfc$atypicality*dfc$times_appeared
-
-rnullc <- glm(delayed ~ 1, data=dfc, family=binomial(link="logit"))
-nullc_LL <- as.numeric(logLik(rnullc))
-
-atypicalityc <- c("atypicality", "times_appeared", "atypicalityXtimes")
-hearingc <- c("agenda_order", "num_agenda_items")
-
+r1null <- as.numeric(logLik(glm(delayed ~ 1, data=df, family=binomial(link="logit"))))
 r1 <- glm(
-  build_fmla("delayed", c(project_type, letters, hearingc, atypicalityc, cluster_fe)),
-  data=dfc, family=binomial(link="logit")
+  build_fmla("delayed", c(project_type, physical, lettersX, hearing, atypicalityX, "times_appeared", sfx_fe, cd_fe, yr_fe, cluster_fe)),
+  data=df, family=binomial(link="logit")
 )
+r2null <- as.numeric(logLik(glm(attached ~ 1, data=filter(df, delayed==0), family=binomial(link="logit"))))
 r2 <- glm(
-  build_fmla("delayed", c(project_type, physical, letters, hearingc, atypicalityc, cluster_fe)),
-  data=dfc, family=binomial(link="logit")
-)
-r3 <- glm(
-  build_fmla("delayed", c(project_type, letters, hearingc, atypicalityc, sfx_fe, cluster_fe)),
-  data=dfc, family=binomial(link="logit")
-)
-r4 <- glm(
-  build_fmla("delayed", c(project_type, letters, hearingc, atypicalityc, cd_fe, cluster_fe)),
-  data=dfc, family=binomial(link="logit")
-)
-r5 <- glm(
-  build_fmla("delayed", c(project_type, letters, hearingc, atypicalityc, yr_fe, cluster_fe)),
-  data=dfc, family=binomial(link="logit")
+  build_fmla("attached", c(project_type, physical, lettersX, hearing, atypicalityX, "times_appeared", sfx_fe, cd_fe, yr_fe, cluster_fe)),
+  data=filter(df,delayed==0), family=binomial(link="logit")
 )
 
 stargazer(
-  r1, r2, r3, r4, r5, type="text",
-  keep=c(keepvars, c(atypicalityc)),
-  add.lines=list(
-    c("Suffix Group Dummies",      "N", "N", "Y", "N", "N"),
-    c("Council District Dummies",  "N", "N", "N", "Y", "N"),
-    c("Year Dummies",              "N", "N", "N", "N", "Y"),
-    c("Embedding Cluster Dummies", "Y", "Y", "Y", "Y", "Y")
-  )
+  r1, r2, type="text",
+  keep=c(keepvars, lettersX, atypicalityX, "times_appeared")
 )
 
 coefs_df <- rbind(
-  extract_reg(r1, "r1", nullc_LL),
-  extract_reg(r2, "r2", nullc_LL),
-  extract_reg(r3, "r3", nullc_LL),
-  extract_reg(r4, "r4", nullc_LL),
-  extract_reg(r5, "r5", nullc_LL)
+  extract_reg(r1, "r1", r1null),
+  extract_reg(r2, "r2", r2null)
 )
 
 out_filename <- paste0(DATA_PATH, "/intermediate_data/cpc/twostage_rehearing_coefs.parquet")
@@ -414,44 +396,30 @@ write_parquet(coefs_df, out_filename)
 
 # ---- (Delay) Interactions with cluster fe ------------------------------------
 
-vars1 <- c("log2_support", "log2_oppose", "agenda_order", "is_consent_calendar", "atypicality")
-vars2 <- c("cluster_fe0", "cluster_fe1", "cluster_fe2")
+
+vars1 <- c("log2_support", "log2_oppose", "atypicality")
+vars2 <- c("sfx_grp_IP")
 
 for (v1 in vars1) {
   for (v2 in vars2) {
     df[[paste0(v1,"_X_",v2)]] <- df[[v1]] * df[[v2]]
   }
 }
-lettersX <- c(paste0("log2_support_X_", vars2), paste0("log2_oppose_X_", vars2))
-hearingX <- c(paste0("agenda_order_X_", vars2), "num_agenda_items", paste0("is_consent_calendar_X_", vars2))
-atypicalityX <- c(paste0("atypicality_X_", vars2))
-
-keepvars <- c(letters, lettersX, hearing, hearingX, atypicality, atypicalityX)
+lettersX <- c("log2_support", paste0("log2_support_X_", vars2), "log2_oppose", paste0("log2_oppose_X_", vars2))
+atypicalityX <- c("atypicality", paste0("atypicality_X_", vars2))
 
 rnull <- glm(delayed ~ 1, data=df, family=binomial(link="logit"))
 null_LL <- as.numeric(logLik(rnull))
 
-r1 <- glm(
-  build_fmla("delayed", c(project_type, physical, lettersX, hearing, atypicality, sfx_fe, cd_fe, yr_fe, cluster_fe)),
-  data=df, family=binomial(link="logit")
-)
-r2 <- glm(
-  build_fmla("delayed", c(project_type, physical, letters, hearingX, atypicality, sfx_fe, cd_fe, yr_fe, cluster_fe)),
-  data=df, family=binomial(link="logit")
-)
-r3 <- glm(
-  build_fmla("delayed", c(project_type, physical, letters, hearing, atypicalityX, sfx_fe, cd_fe, yr_fe, cluster_fe)),
-  data=df, family=binomial(link="logit")
-)
 r4 <- glm(
-  build_fmla("delayed", c(project_type, physical, lettersX, hearingX, atypicalityX, sfx_fe, cd_fe, yr_fe, cluster_fe)),
+  build_fmla("delayed", c(project_type, physical, letters, hearing, atypicalityX, sfx_fe, cd_fe, yr_fe, cluster_fe)),
   data=df, family=binomial(link="logit")
 )
 
 stargazer(
-  r1, r2, r3, r4, 
+  r4, 
   type="text",
-  keep=keepvars
+  keep=c(keepvars, lettersX, hearingX, atypicalityX)
 )
 
 coefs_df <- rbind(
