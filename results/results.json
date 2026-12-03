@@ -164,5 +164,6 @@
   "NumOpposeAttachNoIPCoef": "0.311",
   "NumOpposeAttachIPCoef": "0.013",
   "AtypicalityAttachNoIPCoef": "0.390",
-  "AtypicalityAttachIPCoef": "0.100"
+  "AtypicalityAttachIPCoef": "0.100",
+  "DroppedCases": "28"
 }
