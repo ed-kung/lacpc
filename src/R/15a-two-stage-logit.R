@@ -83,8 +83,8 @@ keepvars <- c(
 
 # ---- Run delay regressions ---------------------------------------------------
 
-rnull <- glm(delayed ~ 1, data=df, family=binomial(link="logit"))
-null_LL <- as.numeric(logLik(rnull))
+
+delay_null_LL <- as.numeric(logLik(glm(delayed ~ 1, data=df, family=binomial(link="logit"))))
 
 r1 <- glm(
   build_fmla("delayed", c(project_type, physical, letters, hearing, atypicality, sfx_fe)),
@@ -120,11 +120,11 @@ stargazer(
 )
 
 coefs_df <- rbind(
-  extract_reg(r1, "r1", null_LL),
-  extract_reg(r2, "r2", null_LL),
-  extract_reg(r3, "r3", null_LL),
-  extract_reg(r4, "r4", null_LL),
-  extract_reg(r5, "r5", null_LL)
+  extract_reg(r1, "r1", delay_null_LL),
+  extract_reg(r2, "r2", delay_null_LL),
+  extract_reg(r3, "r3", delay_null_LL),
+  extract_reg(r4, "r4", delay_null_LL),
+  extract_reg(r5, "r5", delay_null_LL)
 )
 
 out_filename <- paste0(DATA_PATH, "/intermediate_data/cpc/twostage_delay_coefs.parquet")
@@ -143,8 +143,7 @@ write_parquet(marginals_df, out_filename)
 
 # ---- Run attached regressions ---------------------------------------------
 
-rnull <- glm(attached ~ 1, data=filter(df, delayed==0), family=binomial(link="logit"))
-null_LL <- as.numeric(logLik(rnull))
+attach_null_LL <- as.numeric(logLik(glm(attached ~ 1, data=filter(df, delayed==0), family=binomial(link="logit"))))
 
 r1 <- glm(
   build_fmla("attached", c(project_type, physical, letters, hearing, atypicality, sfx_fe)),
@@ -180,11 +179,11 @@ stargazer(
 )
 
 coefs_df <- rbind(
-  extract_reg(r1, "r1", null_LL),
-  extract_reg(r2, "r2", null_LL),
-  extract_reg(r3, "r3", null_LL),
-  extract_reg(r4, "r4", null_LL),
-  extract_reg(r5, "r5", null_LL)
+  extract_reg(r1, "r1", attach_null_LL),
+  extract_reg(r2, "r2", attach_null_LL),
+  extract_reg(r3, "r3", attach_null_LL),
+  extract_reg(r4, "r4", attach_null_LL),
+  extract_reg(r5, "r5", attach_null_LL)
 )
 
 out_filename <- paste0(DATA_PATH, "/intermediate_data/cpc/twostage_attach_coefs.parquet")
@@ -202,12 +201,10 @@ write_parquet(marginals_df, out_filename)
 
 # ---- COVID/Mayoral robustness check ------------------------------------------
 
-r1_null_LL <- as.numeric(logLik(glm(delayed~1, data=df, family=binomial(link="logit"))))
-r2_null_LL <- as.numeric(logLik(glm(delayed~1, data=filter(df, covid==FALSE), family=binomial(link="logit"))))
-r3_null_LL <- as.numeric(logLik(glm(delayed~1, data=filter(df, bass==FALSE), family=binomial(link="logit"))))
-r4_null_LL <- as.numeric(logLik(glm(attached~1, data=filter(df, delayed==0), family=binomial(link="logit"))))
-r5_null_LL <- as.numeric(logLik(glm(attached~1, data=filter(df, covid==FALSE & delayed==0), family=binomial(link="logit"))))
-r6_null_LL <- as.numeric(logLik(glm(attached~1, data=filter(df, bass==FALSE & delayed==0), family=binomial(link="logit"))))
+delay_covid_null_LL <- as.numeric(logLik(glm(delayed~1, data=filter(df, covid==FALSE), family=binomial(link="logit"))))
+delay_bass_null_LL <- as.numeric(logLik(glm(delayed~1, data=filter(df, bass==FALSE), family=binomial(link="logit"))))
+attach_covid_null_LL <- as.numeric(logLik(glm(attached~1, data=filter(df, covid==FALSE & delayed==0), family=binomial(link="logit"))))
+attach_bass_null_LL <- as.numeric(logLik(glm(attached~1, data=filter(df, bass==FALSE & delayed==0), family=binomial(link="logit"))))
 
 r1 <- glm(
   build_fmla("delayed", c(project_type, physical, letters, hearing, atypicality, sfx_fe, cd_fe, yr_fe, cluster_fe)),
@@ -247,12 +244,12 @@ stargazer(
 )
 
 coefs_df <- rbind(
-  extract_reg(r1, "r1", r1_null_LL),
-  extract_reg(r2, "r2", r2_null_LL),
-  extract_reg(r3, "r3", r3_null_LL),
-  extract_reg(r4, "r4", r4_null_LL),
-  extract_reg(r5, "r5", r5_null_LL),
-  extract_reg(r6, "r6", r6_null_LL)
+  extract_reg(r1, "r1", delay_null_LL),
+  extract_reg(r2, "r2", delay_covid_null_LL),
+  extract_reg(r3, "r3", delay_bass_null_LL),
+  extract_reg(r4, "r4", attach_null_LL),
+  extract_reg(r5, "r5", attach_covid_null_LL),
+  extract_reg(r6, "r6", attach_bass_null_LL)
 )
 
 out_filename <- paste0(DATA_PATH, "/intermediate_data/cpc/twostage_rob_coefs.parquet")
@@ -276,8 +273,6 @@ r3 <- glm(
   build_fmla("delayed", c(project_type, physical, letters, hearing, atypicality, sfx_fe, cd_fe, yr_fe, cluster_fe)),
   data=df, family=binomial(link="logit")
 )
-r13_null_LL <- as.numeric(logLik(glm(delayed~1, data=df, family=binomial(link="logit"))))
-
 df$atypicality <- df$euclidean
 r4 <- glm(
   build_fmla("attached", c(project_type, physical, letters, hearing, atypicality, sfx_fe, cd_fe, yr_fe, cluster_fe)),
@@ -293,7 +288,6 @@ r6 <- glm(
   build_fmla("attached", c(project_type, physical, letters, hearing, atypicality, sfx_fe, cd_fe, yr_fe, cluster_fe)),
   data=filter(df, delayed==0), family=binomial(link="logit")
 )
-r46_null_LL <- as.numeric(logLik(glm(attached~1, data=filter(df, delayed==0), family=binomial(link="logit"))))
 
 stargazer(
   r1, r2, r3, r4, r5, r6,
@@ -308,12 +302,12 @@ stargazer(
 )
 
 coefs_df <- rbind(
-  extract_reg(r1, "r1", r13_null_LL),
-  extract_reg(r2, "r2", r13_null_LL),
-  extract_reg(r3, "r3", r13_null_LL),
-  extract_reg(r4, "r4", r46_null_LL),
-  extract_reg(r5, "r5", r46_null_LL),
-  extract_reg(r6, "r6", r46_null_LL)
+  extract_reg(r1, "r1", delay_null_LL),
+  extract_reg(r2, "r2", delay_null_LL),
+  extract_reg(r3, "r3", delay_null_LL),
+  extract_reg(r4, "r4", attach_null_LL),
+  extract_reg(r5, "r5", attach_null_LL),
+  extract_reg(r6, "r6", attach_null_LL)
 )
 
 out_filename <- paste0(DATA_PATH, "/intermediate_data/cpc/twostage_distrob_coefs.parquet")
@@ -367,12 +361,10 @@ for (v1 in vars1) {
 lettersX <- c("log2_support", paste0("log2_support_X_", vars2), "log2_oppose", paste0("log2_oppose_X_", vars2))
 atypicalityX <- c("atypicality", paste0("atypicality_X_", vars2))
 
-r1null <- as.numeric(logLik(glm(delayed ~ 1, data=df, family=binomial(link="logit"))))
 r1 <- glm(
   build_fmla("delayed", c(project_type, physical, lettersX, hearing, atypicalityX, "times_appeared", sfx_fe, cd_fe, yr_fe, cluster_fe)),
   data=df, family=binomial(link="logit")
 )
-r2null <- as.numeric(logLik(glm(attached ~ 1, data=filter(df, delayed==0), family=binomial(link="logit"))))
 r2 <- glm(
   build_fmla("attached", c(project_type, physical, lettersX, hearing, atypicalityX, "times_appeared", sfx_fe, cd_fe, yr_fe, cluster_fe)),
   data=filter(df,delayed==0), family=binomial(link="logit")
@@ -384,8 +376,8 @@ stargazer(
 )
 
 coefs_df <- rbind(
-  extract_reg(r1, "r1", r1null),
-  extract_reg(r2, "r2", r2null)
+  extract_reg(r1, "r1", delay_null_LL),
+  extract_reg(r2, "r2", attach_null_LL)
 )
 
 out_filename <- paste0(DATA_PATH, "/intermediate_data/cpc/twostage_rehearing_coefs.parquet")
@@ -396,9 +388,11 @@ write_parquet(coefs_df, out_filename)
 
 # ---- (Delay) Interactions with cluster fe ------------------------------------
 
+df$num_IP <- df$sfx_DB + df$sfx_TOC + df$sfx_HCA + df$sfx_PHP + df$sfx_SIP + df$sfx_PSH + df$sfx_PUB
+df$sqrt_IP <- sqrt(df$num_IP)
 
 vars1 <- c("log2_support", "log2_oppose", "atypicality")
-vars2 <- c("sfx_grp_IP")
+vars2 <- c("sqrt_IP")
 
 for (v1 in vars1) {
   for (v2 in vars2) {
@@ -408,18 +402,19 @@ for (v1 in vars1) {
 lettersX <- c("log2_support", paste0("log2_support_X_", vars2), "log2_oppose", paste0("log2_oppose_X_", vars2))
 atypicalityX <- c("atypicality", paste0("atypicality_X_", vars2))
 
-rnull <- glm(delayed ~ 1, data=df, family=binomial(link="logit"))
-null_LL <- as.numeric(logLik(rnull))
-
-r4 <- glm(
-  build_fmla("delayed", c(project_type, physical, letters, hearing, atypicalityX, sfx_fe, cd_fe, yr_fe, cluster_fe)),
+r1 <- glm(
+  build_fmla("delayed", c(project_type, physical, lettersX, hearing, atypicalityX, sfx_fe, cd_fe, yr_fe, cluster_fe)),
   data=df, family=binomial(link="logit")
+)
+r2 <- glm(
+  build_fmla("attached", c(project_type, physical, lettersX, hearing, atypicalityX, sfx_fe, cd_fe, yr_fe, cluster_fe)),
+  data=filter(df, delayed==0), family=binomial(link="logit")
 )
 
 stargazer(
-  r4, 
+  r1, r2, 
   type="text",
-  keep=c(keepvars, lettersX, hearingX, atypicalityX)
+  keep=c(keepvars, lettersX, hearing, atypicalityX)
 )
 
 coefs_df <- rbind(
