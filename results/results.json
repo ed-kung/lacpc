@@ -149,5 +149,20 @@
   "TwoStageAttachConCalME": "24.8",
   "TwoStageAttachAgendaOrderME": "2.1",
   "ODeltaAttach": "9.29",
-  "TwoStageAttachNumSupportCoef": "0.189"
+  "TwoStageAttachNumSupportCoef": "0.189",
+  "NumSupportCCCoef": "0.799",
+  "NumOpposeCCCoef": "0.551",
+  "NumSupportAOCoef": "0.150",
+  "NumSupportDelayNoIPCoef": "0.223",
+  "NumSupportDelayIPCoef": "0.739",
+  "NumOpposeDelayNoIPCoef": "0.041",
+  "NumOpposeDelayIPCoef": "0.243",
+  "AtypicalityDelayNoIPCoef": "0.805",
+  "AtypicalityDelayIPCoef": "0.576",
+  "NumSupportAttachNoIPCoef": "0.221",
+  "NumSupportAttachIPCoef": "0.129",
+  "NumOpposeAttachNoIPCoef": "0.311",
+  "NumOpposeAttachIPCoef": "0.013",
+  "AtypicalityAttachNoIPCoef": "0.390",
+  "AtypicalityAttachIPCoef": "0.100"
 }
