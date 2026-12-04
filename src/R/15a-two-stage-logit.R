@@ -59,7 +59,7 @@ df$cluster_fe2 <- df$cluster==2
 df$attached <- 1 - df$approved
 
 
-# ---- Run regressions
+# ---- Setup variables ---------------------------------------------------------
 
 project_type <- c("is_residential", "is_mixed_use", "is_nonresidential")
 physical <- c("log_square_footage", "log_square_footage_missing", "height", "height_missing")
@@ -480,4 +480,31 @@ out_filename <- paste0(DATA_PATH, "/intermediate_data/cpc/endogenous_agenda_coef
 write_parquet(coefs_df, out_filename)
 
 
+# ---- Kick tires on political economy -----------------------------------------
+
+cm_fe <- grep("^cm_", names(df), value=TRUE)[-1]
+cdm_fe <- grep("^cdm_", names(df), value=TRUE)[-1]
+
+r1 <- glm(
+  build_fmla("delayed", c(project_type, physical, letters, hearing, atypicality, sfx_fe, cd_fe, yr_fe, cluster_fe, cm_fe)),
+  data=df, family=binomial(link="logit")
+)
+r2 <- glm(
+  build_fmla("delayed", c(project_type, physical, letters, hearing, atypicality, sfx_fe, cdm_fe, yr_fe, cluster_fe)),
+  data=df, family=binomial(link="logit")
+)
+r3 <- glm(
+  build_fmla("attached", c(project_type, physical, letters, hearing, atypicality, sfx_fe, cd_fe, yr_fe, cluster_fe, cm_fe)),
+  data=filter(df, delayed==0), family=binomial(link="logit")
+)
+r4 <- glm(
+  build_fmla("attached", c(project_type, physical, letters, hearing, atypicality, sfx_fe, cdm_fe, yr_fe, cluster_fe)),
+  data=filter(df, delayed==0), family=binomial(link="logit")
+)
+
+
+stargazer(
+  r1, r2, r3, r4, type="text",
+  keep = keepvars
+)
 
