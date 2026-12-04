@@ -1,0 +1,58 @@
+
+\begin{table}[H]
+\centering
+\caption{Robustness Checks - Political Factors}
+\vspace{0.2cm}
+\label{tab_twostage_polecon_results}
+\begin{adjustbox}{max width=\textwidth}
+\begin{threeparttable}
+\begin{tabular}{lcccccc}
+\toprule
+& \multicolumn{3}{c}{Delay Model} & \multicolumn{3}{c}{Attach Model} \\ \cmidrule(lr){2-4} \cmidrule(lr){5-7}
+& (1) & (2) & (3) & (4) & (5) & (6) \\
+\midrule
+ &  &  &  &  &  &  \\
+Residential Development  & 0.575$^{}$ & 1.029$^{}$ & 0.717$^{}$ & 0.017$^{}$ & -0.078$^{}$ & -0.169$^{}$ \\ 
+ & (0.699) & (0.742) & (0.674) & (0.455) & (0.469) & (0.439) \\ [1.8ex] 
+Mixed-Use Development  & 1.318$^{*}$ & 1.463$^{*}$ & 1.305$^{*}$ & 0.248$^{}$ & 0.133$^{}$ & 0.075$^{}$ \\ 
+ & (0.730) & (0.778) & (0.702) & (0.475) & (0.482) & (0.454) \\ [1.8ex] 
+Non-Residential Development  & 0.021$^{}$ & 0.019$^{}$ & 0.017$^{}$ & 0.665$^{}$ & 0.664$^{}$ & 0.554$^{}$ \\ 
+ & (0.679) & (0.720) & (0.646) & (0.458) & (0.468) & (0.443) \\ [1.8ex] 
+$\ln$(Square Footage)  & -0.034$^{}$ & -0.072$^{}$ & -0.020$^{}$ & 0.120$^{}$ & 0.021$^{}$ & 0.091$^{}$ \\ 
+ & (0.131) & (0.134) & (0.124) & (0.085) & (0.086) & (0.082) \\ [1.8ex] 
+Height (ft)  & -0.001$^{}$ & -0.000$^{}$ & -0.001$^{}$ & 0.000$^{}$ & 0.001$^{}$ & 0.000$^{}$ \\ 
+ & (0.002) & (0.002) & (0.001) & (0.001) & (0.001) & (0.001) \\ [1.8ex] 
+$\log_2$(\# Support)  & -0.513$^{***}$ & -0.486$^{***}$ & -0.360$^{***}$ & 0.199$^{**}$ & 0.207$^{**}$ & 0.179$^{**}$ \\ 
+ & (0.144) & (0.155) & (0.130) & (0.086) & (0.088) & (0.083) \\ [1.8ex] 
+$\log_2$(\# Oppose)  & 0.219$^{**}$ & 0.056$^{}$ & 0.158$^{}$ & 0.140$^{*}$ & 0.171$^{**}$ & 0.155$^{**}$ \\ 
+ & (0.105) & (0.110) & (0.098) & (0.079) & (0.082) & (0.076) \\ [1.8ex] 
+Agenda Order  & -0.114$^{}$ & -0.054$^{}$ & -0.099$^{}$ & -0.084$^{}$ & -0.066$^{}$ & -0.103$^{}$ \\ 
+ & (0.087) & (0.087) & (0.082) & (0.067) & (0.067) & (0.064) \\ [1.8ex] 
+No. Agenda Items  & -0.013$^{}$ & 0.068$^{}$ & 0.079$^{}$ & -0.101$^{*}$ & -0.124$^{**}$ & -0.085$^{}$ \\ 
+ & (0.083) & (0.080) & (0.075) & (0.057) & (0.058) & (0.053) \\ [1.8ex] 
+Consent Calendar  & -2.269$^{***}$ & -2.046$^{***}$ & -2.359$^{***}$ & -1.279$^{***}$ & -1.159$^{***}$ & -1.194$^{***}$ \\ 
+ & (0.699) & (0.728) & (0.689) & (0.320) & (0.329) & (0.313) \\ [1.8ex] 
+Atypicality  & 0.848$^{***}$ & 0.661$^{***}$ & 0.778$^{***}$ & 0.178$^{}$ & 0.210$^{}$ & 0.197$^{}$ \\ 
+ & (0.231) & (0.232) & (0.208) & (0.158) & (0.164) & (0.152) \\ [1.8ex] 
+Council Rep Present  &  &  &  &  &  &  \\ 
+ &  &  &  &  &  &  \\ [1.8ex] 
+ &  &  &  &  &  &  \\ 
+Suffix Group Dummies  & Y & Y & Y & Y & Y & Y \\ 
+Council District Dummies  & Y & N  & Y & Y & N  & Y \\ 
+Year Dummies  & Y & Y & Y & Y & Y & Y \\ 
+Embedding Cluster Dummies  & Y & Y & Y & Y & Y & Y \\ 
+CPC Commissioner Dummies  & Y & N  & N  & Y & N  & N  \\ 
+Council Member Dummies  & N  & Y & N  & N  & Y & N  \\ 
+ &  &  &  &  &  &  \\ 
+Observations  & 790 & 790 & 790 & 692 & 692 & 692 \\ [1.8ex] 
+McFadden's Pseudo-R$^2$  & 0.285 & 0.302 & 0.231 & 0.169 & 0.218 & 0.150 \\ [1.8ex] 
+\bottomrule
+\end{tabular}
+\begin{tablenotes}[flushleft]
+\footnotesize
+\item Robust standard errors in parentheses. * $p<0.1$, ** $p<0.05$, *** $p<0.01$.
+\item \textit{Notes:} This table reports coefficient estimates from the logit models of delay and approval as described in Section \ref{sec_methodology} to show robustness to the inclusion of possible political factors. Columns 1 and 4 include dummy variables for the presence of individual CPC commissioners. Columns 2 and 5 include dummy variables for the Council District Member in office at the time of the hearing. Columns 3 and 6 include a dummy variable for whether the Council District sent a representative to the hearing.
+\end{tablenotes}
+\end{threeparttable}
+\end{adjustbox}
+\end{table}

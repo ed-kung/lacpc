@@ -494,17 +494,35 @@ r2 <- glm(
   data=df, family=binomial(link="logit")
 )
 r3 <- glm(
+  build_fmla("delayed", c(project_type, physical, letters, hearing, atypicality, "council_rep_present", sfx_fe, cd_fe, yr_fe, cluster_fe)),
+  data=df, family=binomial(link="logit")
+)
+r4 <- glm(
   build_fmla("attached", c(project_type, physical, letters, hearing, atypicality, sfx_fe, cd_fe, yr_fe, cluster_fe, cm_fe)),
   data=filter(df, delayed==0), family=binomial(link="logit")
 )
-r4 <- glm(
+r5 <- glm(
   build_fmla("attached", c(project_type, physical, letters, hearing, atypicality, sfx_fe, cdm_fe, yr_fe, cluster_fe)),
   data=filter(df, delayed==0), family=binomial(link="logit")
 )
-
-
-stargazer(
-  r1, r2, r3, r4, type="text",
-  keep = keepvars
+r6 <- glm(
+  build_fmla("attached", c(project_type, physical, letters, hearing, atypicality, "council_rep_present", sfx_fe, cd_fe, yr_fe, cluster_fe)),
+  data=filter(df, delayed==0), family=binomial(link="logit")
 )
+stargazer(
+  r1, r2, r3, r4, r5, r6, type="text",
+  keep = c(keepvars, "council_rep_present")
+)
+
+coefs_df <- rbind(
+  extract_reg(r1, "r1", delay_null_LL),
+  extract_reg(r2, "r2", delay_null_LL),
+  extract_reg(r3, "r3", delay_null_LL),
+  extract_reg(r4, "r4", attach_null_LL),
+  extract_reg(r5, "r5", attach_null_LL),
+  extract_reg(r6, "r6", attach_null_LL)
+)
+
+out_filename <- paste0(DATA_PATH, "/intermediate_data/cpc/twostage_polecon_coefs.parquet")
+write_parquet(coefs_df, out_filename)
 
